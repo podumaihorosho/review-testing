@@ -74,6 +74,7 @@ import {
 } from './state';
 import { createFilterKey, updateFilterKey } from './keyValue';
 import ActionButtons from './ActionButtons';
+import SavedFilters from './SavedFilters/SavedFilters';
 import Horizontal from './Horizontal';
 import Vertical from './Vertical';
 import {
@@ -598,18 +599,34 @@ const FilterBar: FC<FiltersBarProps> = ({
 
   const actions = useMemo(
     () => (
-      <ActionButtons
-        filterBarOrientation={orientation}
-        onApply={handleApply}
-        onClearAll={handleClearAll}
-        dataMaskSelected={dataMaskSelected}
-        dataMaskApplied={dataMaskApplied}
-        isApplyDisabled={isApplyDisabled}
-        chartCustomizationItems={chartCustomizationValues}
-        hasOutOfScopeRequiredFilters={hasOutOfScopeRequiredFilters}
-      />
+      <>
+        {isInitialized && !hidden && dashboardId && user?.userId ? (
+          <SavedFilters
+            key={user.userId + ':' + dashboardId}
+            userId={user.userId}
+            dashboardId={dashboardId}
+            definitions={nativeFilterValues}
+            applied={dataMaskApplied}
+          />
+        ) : null}
+        <ActionButtons
+          filterBarOrientation={orientation}
+          onApply={handleApply}
+          onClearAll={handleClearAll}
+          dataMaskSelected={dataMaskSelected}
+          dataMaskApplied={dataMaskApplied}
+          isApplyDisabled={isApplyDisabled}
+          chartCustomizationItems={chartCustomizationValues}
+          hasOutOfScopeRequiredFilters={hasOutOfScopeRequiredFilters}
+        />
+      </>
     ),
     [
+      isInitialized,
+      hidden,
+      dashboardId,
+      user?.userId,
+      nativeFilterValues,
       orientation,
       handleApply,
       handleClearAll,
